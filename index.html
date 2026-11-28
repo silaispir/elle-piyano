@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Elle Piyano — El Hareketleriyle Piyano</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="stage">
+    <video id="video" playsinline muted autoplay></video>
+    <canvas id="cam"></canvas>
+    <canvas id="overlay"></canvas>
+    <div class="vignette"></div>
+
+    <section class="panel" id="legend">
+      <h1>Elle Piyano</h1>
+      <div class="legend-block">
+        <h3>SAĞ EL · notayı seçer</h3>
+        <ul id="rightLegend"></ul>
+        <p class="hint">✊ yumruk = bırak (aynı notayı tekrar çalmak için)</p>
+      </div>
+      <div class="legend-block">
+        <h3>SOL EL · değiştirir</h3>
+        <ul id="leftLegend"></ul>
+        <p class="hint">Sol el görünmüyorsa normal oktav</p>
+      </div>
+      <label class="swap"><input type="checkbox" id="swapHands" /> Elleri ters algılıyorsa değiştir</label>
+    </section>
+
+    <section class="panel" id="stepsPanel">
+      <h3 id="songTitle">Şarkı seç</h3>
+      <ol id="stepList"></ol>
+    </section>
+
+    <div id="center">
+      <div id="bigNote">—</div>
+      <div id="subNote">Sağ elinle bir nota göster</div>
+    </div>
+
+    <div id="guide">
+      <div id="nowBox">
+        <span class="label">ŞİMDİ</span>
+        <span id="nowText">Aşağıdan bir şarkı seç</span>
+      </div>
+      <div id="nextBox"></div>
+    </div>
+
+    <div id="keys"></div>
+    <canvas id="wave"></canvas>
+
+    <footer id="bar">
+      <select id="songSelect"></select>
+      <button id="restartBtn" title="Baştan başla">↺ Baştan</button>
+      <button id="listenBtn" title="Şarkıyı dinle">▶ Dinle</button>
+      <button id="addBtn" class="ghost">+ Şarkı ekle</button>
+      <div id="progress"><div id="progressFill"></div></div>
+      <span id="progressText">0 / 0</span>
+    </footer>
+  </main>
+
+  <div id="intro">
+    <div class="card">
+      <h1>Elle Piyano</h1>
+      <p>Kameraya el hareketleri yaparak piyano çal. Alttan bir şarkı seç, her adımda hangi hareketi yapacağını söyleyeyim.</p>
+      <div class="buttons">
+        <button id="startBtn">Kamerayı Başlat</button>
+        <button id="keyboardBtn" class="ghost">Kamerasız dene (klavye)</button>
+      </div>
+      <p class="small">Klavye: A S D F G H J K = Do…Do · Shift = diyez · Z = alt oktav · X = üst oktav (basılı tut)</p>
+      <p id="status" class="status"></p>
+    </div>
+  </div>
+
+  <dialog id="editor">
+    <form method="dialog" id="editorForm">
+      <h2>Şarkı ekle</h2>
+      <label>Şarkı adı <input id="songName" required /></label>
+      <label>Notalar
+        <textarea id="songNotes" rows="7" placeholder="Örnek: Mi Mi Fa Sol Sol Fa Mi Re Do&#10;veya: E4 E4 F4 G4 G4 F4 E4 D4 C4"></textarea>
+      </label>
+      <p class="small">
+        Notaları boşlukla ayır. Türkçe (Do Re Mi Fa Sol La Si) veya harf (C D E F G A B) yazabilirsin.
+        Oktav için sayı ekle: <code>Sol3</code>, <code>Do5</code> (yoksa 4 sayılır). Diyez <code>#</code>, bemol <code>b</code>:
+        <code>Fa#</code>, <code>Sib</code>. Süre için <code>:2</code> (2 vuruş). <code>|</code> ve <code>-</code> yok sayılır.
+      </p>
+      <p id="parseInfo" class="small status"></p>
+      <div class="buttons">
+        <button value="save" id="saveSong">Kaydet</button>
+        <button value="delete" id="deleteSong" class="ghost danger" hidden>Sil</button>
+        <button value="cancel" class="ghost" formnovalidate>Vazgeç</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
