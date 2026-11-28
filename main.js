@@ -1,4 +1,5 @@
 import { Piano } from './audio.js';
+import { decodeAudio, transcribeBuffer } from './transcribe.js';
 import { BUILTIN_SONGS, parseNotes, noteName, loadCustomSongs, saveCustomSongs } from './songs.js';
 import {
   RIGHT_POSES, LEFT_MODS, POSE_BY_ID, MOD_BY_ID,
@@ -438,10 +439,79 @@ function listen() {
 
 // ---------- Song editor ----------
 const editor = $('editor');
+let extractedTempo = null;
+
+// Melody extraction from an audio file or the microphone
+let micRecorder = null;
+async function runTranscription(arrayBuffer) {
+  const info = $('extractInfo');
+  try {
+    info.textContent = 'Ses çözülüyor…';
+    const buffer = await decodeAudio(arrayBuffer);
+    const start = Math.max(0, +$('rangeStart').value || 0);
+    const end = Math.max(start + 1, +$('rangeEnd').value || start + 45);
+    const res = await transcribeBuffer(buffer, {
+      start,
+      end,
+      onProgress: (p) => (info.textContent = `Melodi analiz ediliyor… %${Math.round(p * 100)}`),
+    });
+    if (!res.count) {
+      info.textContent = 'Bu aralıkta net bir melodi bulunamadı. Başka bir bölüm dene.';
+      return;
+    }
+    $('songNotes').value = res.text;
+    extractedTempo = res.tempo;
+    updateParseInfo();
+    info.textContent = `✓ ${res.count} nota bulundu (≈${res.tempo} vuruş/dk). ▶ Dinle ile kontrol et, yanlışları aşağıda düzelt.`;
+  } catch (err) {
+    console.error(err);
+    info.textContent = 'Ses dosyası okunamadı. mp3, m4a, wav gibi bir dosya dene.';
+  }
+}
+$('audioFile').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  if (!$('songName').value.trim()) $('songName').value = file.name.replace(/\.[^.]+$/, '');
+  $('extractInfo').textContent = 'Dosya okunuyor…';
+  await runTranscription(await file.arrayBuffer());
+});
+$('micBtn').addEventListener('click', async () => {
+  const info = $('extractInfo');
+  if (micRecorder) {
+    micRecorder.stop();
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+    });
+    const chunks = [];
+    micRecorder = new MediaRecorder(stream);
+    micRecorder.ondataavailable = (ev) => chunks.push(ev.data);
+    const timer = setTimeout(() => micRecorder?.stop(), 60000);
+    micRecorder.onstop = async () => {
+      clearTimeout(timer);
+      stream.getTracks().forEach((t) => t.stop());
+      micRecorder = null;
+      $('micBtn').textContent = '🎤 Mikrofonla dinle';
+      $('rangeStart').value = 0;
+      $('rangeEnd').value = 60;
+      await runTranscription(await new Blob(chunks).arrayBuffer());
+    };
+    micRecorder.start();
+    $('micBtn').textContent = '■ Bitir ve analiz et';
+    info.textContent = '🎤 Dinliyorum… şarkıyı hoparlörden çal (en fazla 60 sn).';
+  } catch (err) {
+    info.textContent = 'Mikrofon açılamadı: ' + (err.message || err.name);
+  }
+});
 function openEditor(prefillName) {
   const editing = song?.custom ? song : null;
   $('songName').value = editing ? editing.name : prefillName || '';
   $('songNotes').value = editing ? editing.notes : '';
+  $('extractInfo').textContent = '';
+  extractedTempo = editing ? editing.tempo : null;
   $('deleteSong').hidden = !editing;
   editor.dataset.editId = editing ? editing.id : '';
   updateParseInfo();
@@ -463,9 +533,9 @@ editor.addEventListener('close', () => {
     const name = $('songName').value.trim() || 'Şarkım';
     const notes = $('songNotes').value.trim();
     if (editId) {
-      Object.assign(customSongs.find((s) => s.id === editId), { name, notes });
+      Object.assign(customSongs.find((s) => s.id === editId), { name, notes, tempo: extractedTempo || 100 });
     } else {
-      customSongs.push({ id: `c_${Date.now()}`, name, notes, tempo: 100, custom: true });
+      customSongs.push({ id: `c_${Date.now()}`, name, notes, tempo: extractedTempo || 100, custom: true });
     }
     saveCustomSongs(customSongs);
     const id = editId || customSongs[customSongs.length - 1].id;

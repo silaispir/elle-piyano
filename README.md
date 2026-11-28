@@ -34,6 +34,10 @@ Web kamerasıyla el hareketlerini algılayıp (MediaPipe Hand Landmarker) piyano
 
 `+ Şarkı ekle` ile notaları yaz: `Mi Mi Fa Sol` veya `E4 E4 F4 G4`. Oktav için sayı (`Sol3`, `Do5`), diyez `#`, bemol `b`, süre `:2`. Şarkılar tarayıcıda saklanır.
 
+## Şarkıdan otomatik nota çıkarma
+
+`+ Şarkı ekle` penceresinde **Şarkı dosyası seç** (mp3, m4a, wav…) ya da **🎤 Mikrofonla dinle** ile şarkıdan melodi çıkarılır. Analiz tamamen tarayıcıda yapılır, dosya hiçbir yere yüklenmez: ses 110–1400 Hz aralığına süzülür, YIN ile perde (nota) bulunur, notalar ayrılır ve tempo tahmin edilir. Çıkan notalar kutuda düzenlenebilir. Sesten çıkarma, şarkıda vokal/davul/gitar karışık olduğunda kusursuz olmaz; melodinin belirgin olduğu 20–45 saniyelik bir bölüm seçmek en iyi sonucu verir.
+
 ## Çalıştırma
 
 ```bash

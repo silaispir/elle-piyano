@@ -76,6 +76,19 @@
     <form method="dialog" id="editorForm">
       <h2>Şarkı ekle</h2>
       <label>Şarkı adı <input id="songName" required /></label>
+      <fieldset id="extract">
+        <legend>🎵 Şarkıdan nota çıkar (otomatik)</legend>
+        <div class="buttons">
+          <label class="filebtn">Şarkı dosyası seç<input type="file" id="audioFile" accept="audio/*,video/mp4" hidden /></label>
+          <button type="button" id="micBtn" class="ghost">🎤 Mikrofonla dinle</button>
+        </div>
+        <div class="range">
+          <label>Başlangıç (sn) <input type="number" id="rangeStart" value="0" min="0" step="1" /></label>
+          <label>Bitiş (sn) <input type="number" id="rangeEnd" value="45" min="1" step="1" /></label>
+        </div>
+        <p class="small">Dosya cihazından çıkmaz; analiz tarayıcında yapılır. En iyi sonuç için melodinin belirgin olduğu 20–45 saniyelik bir bölüm seç (ör. nakarat). Çıkan notaları aşağıda düzeltebilirsin.</p>
+        <p id="extractInfo" class="small status"></p>
+      </fieldset>
       <label>Notalar
         <textarea id="songNotes" rows="7" placeholder="Örnek: Mi Mi Fa Sol Sol Fa Mi Re Do&#10;veya: E4 E4 F4 G4 G4 F4 E4 D4 C4"></textarea>
       </label>
